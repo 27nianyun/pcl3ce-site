@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三氯化磷启动器（PCL₃-CE）— 免费开源的 Minecraft Java 版 &amp; 基岩版启动器</title>
+<meta name="description" content="PCL₃-CE 是基于 PCL 开源代码二次开发的 Minecraft 启动器：Java 版与基岩版双端支持、8 种模组加载器、CurseForge × Modrinth 双源下载，外加崩溃一键解决、AI 定制、存档自动备份等自研增强。">
+<meta name="theme-color" content="#0c1424">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="三氯化磷启动器（PCL₃-CE）">
+<meta property="og:description" content="基于 PCL 的 Minecraft 启动器：Java + 基岩双端、8 种加载器、双源资源下载，以及崩溃一键解决、AI 定制数据包/模组/整合包等自研增强。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='2' width='5' height='5' fill='%235ea8ff'/%3E%3Crect x='9' y='2' width='5' height='5' fill='%233b82d6'/%3E%3Crect x='2' y='9' width='5' height='5' fill='%233b82d6'/%3E%3Crect x='9' y='9' width='5' height='5' fill='%23f2c14e'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0c1424; --bg2:#0f1a2d;
+  --surface:#122034; --surface2:#16263d;
+  --line:#20344f; --line2:#2f4a6e;
+  --text:#e9eff7; --muted:#a5b4c8; --dim:#70839b;
+  --accent:#5ea8ff; --accent-soft:rgba(94,168,255,.12); --accent-deep:#3b82d6;
+  --amber:#f2c14e; --amber-soft:rgba(242,193,78,.12);
+  --radius:14px;
+  --mono:"Cascadia Code",Consolas,"JetBrains Mono",monospace;
+  --maxw:1120px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  background:var(--bg);color:var(--text);
+  line-height:1.7;font-size:16px;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(94,168,255,.28)}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+img,svg{vertical-align:middle}
+.container{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+h2{font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.3;letter-spacing:.01em}
+h3{font-size:1.06rem;line-height:1.4}
+
+/* ---------- 通用组件 ---------- */
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.8rem;color:var(--muted);
+  border:1px solid var(--line2);border-radius:999px;
+  padding:5px 14px;background:rgba(255,255,255,.02);
+}
+.badge .dot{width:7px;height:7px;background:var(--accent);flex:none;image-rendering:pixelated}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  font-weight:600;font-size:.95rem;line-height:1;
+  padding:14px 24px;border-radius:10px;border:1px solid transparent;
+  cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease;
+  white-space:nowrap;
+}
+.btn:hover{text-decoration:none}
+.btn-primary{background:var(--accent);color:#08101c;box-shadow:0 4px 22px rgba(94,168,255,.22)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(94,168,255,.3)}
+.btn-ghost{border-color:var(--line2);color:var(--text);background:rgba(255,255,255,.02)}
+.btn-ghost:hover{border-color:var(--accent-deep);background:var(--accent-soft);transform:translateY(-2px)}
+.btn-sm{padding:9px 16px;font-size:.86rem;border-radius:8px}
+
+section{padding:88px 0;position:relative}
+.section-head{margin-bottom:44px;display:flex;flex-direction:column;gap:12px}
+.section-eyebrow{
+  font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;
+  color:var(--accent);display:flex;align-items:center;gap:10px;text-transform:uppercase;
+}
+.section-eyebrow::after{content:"";height:1px;width:56px;background:var(--line2)}
+.section-desc{color:var(--muted);max-width:640px;font-size:.98rem}
+
+/* ---------- 头部 ---------- */
+.site-header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(12,20,36,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.header-inner{display:flex;align-items:center;gap:26px;height:62px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--text);font-weight:700}
+.brand:hover{text-decoration:none}
+.brand-mark{width:26px;height:26px;flex:none}
+.brand-word{font-size:1.02rem;letter-spacing:.01em}
+.brand-word .ce{color:var(--accent)}
+.site-nav{display:flex;gap:26px;margin-left:auto}
+.site-nav a{color:var(--muted);font-size:.9rem;transition:color .15s}
+.site-nav a:hover{color:var(--text);text-decoration:none}
+.header-actions{display:flex;align-items:center;gap:12px}
+.menu-btn{display:none;background:none;border:1px solid var(--line2);border-radius:8px;width:38px;height:38px;cursor:pointer;position:relative}
+.menu-btn span{position:absolute;left:9px;right:9px;height:2px;background:var(--text);transition:transform .2s,top .2s,opacity .2s}
+.menu-btn span:nth-child(1){top:14px}
+.menu-btn span:nth-child(2){top:22px}
+.nav-open .menu-btn span:nth-child(1){top:18px;transform:rotate(45deg)}
+.nav-open .menu-btn span:nth-child(2){top:18px;transform:rotate(-45deg)}
+
+/* ---------- 首屏 ---------- */
+.hero{
+  padding:104px 0 92px;overflow:hidden;
+  background:
+    radial-gradient(720px 380px at 82% 12%,rgba(94,168,255,.09),transparent 66%),
+    radial-gradient(560px 320px at 8% 88%,rgba(242,193,78,.05),transparent 60%),
+    linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:auto,auto,44px 44px,44px 44px;
+  border-bottom:1px solid var(--line);
+}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center}
+.hero h1{
+  font-size:clamp(2.1rem,5.4vw,3.4rem);line-height:1.18;
+  margin:20px 0 6px;letter-spacing:.01em;
+}
+.hero h1 .accent{color:var(--accent)}
+.hero-sub{font-size:clamp(1.02rem,2vw,1.2rem);color:var(--text);font-weight:600;margin-bottom:14px}
+.hero-lead{color:var(--muted);max-width:560px;margin-bottom:16px}
+.hero-for{
+  max-width:560px;margin-bottom:30px;padding-left:14px;
+  border-left:2px solid var(--line2);color:var(--dim);font-size:.92rem;
+}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:34px}
+.hero-facts{display:grid;grid-template-columns:repeat(4,auto);gap:6px 34px;width:fit-content}
+.hero-facts div{display:flex;flex-direction:column}
+.hero-facts dt{font-family:var(--mono);font-size:1.28rem;font-weight:700;color:var(--accent);line-height:1.3}
+.hero-facts dd{font-size:.78rem;color:var(--dim)}
+.hero-note{margin-top:26px;font-size:.8rem;color:var(--dim);display:flex;align-items:center;gap:8px}
+
+/* 截图占位窗口 */
+.shot{position:relative}
+.shot-window{
+  border:1px solid var(--line2);border-radius:12px;overflow:hidden;
+  background:var(--surface);box-shadow:0 30px 70px rgba(0,0,0,.45);
+}
+.shot-bar{
+  display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;
+  background:var(--surface2);border-bottom:1px solid var(--line);
+}
+.shot-bar i{width:10px;height:10px;flex:none}
+.shot-bar i:nth-child(1){background:var(--accent-deep)}
+.shot-bar i:nth-child(2){background:var(--amber)}
+.shot-bar i:nth-child(3){background:#3d5470}
+.shot-bar em{
+  font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--dim);
+  margin-left:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);
+  border-radius:5px;padding:2px 10px;
+}
+.shot-body{display:grid;grid-template-columns:128px 1fr;min-height:330px}
+.shot-side{border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:9px;background:rgba(0,0,0,.14)}
+.shot-side i{height:22px;border-radius:5px;background:rgba(255,255,255,.05);border:1px solid var(--line);display:block}
+.shot-side i.on{background:var(--accent-soft);border-color:rgba(94,168,255,.4)}
+.shot-main{padding:16px;display:flex;flex-direction:column;gap:12px}
+.shot-main i{border-radius:6px;background:rgba(255,255,255,.045);border:1px solid var(--line);display:block}
+.shot-main .row{height:34px}
+.shot-main .row.w60{width:60%}
+.shot-main .cardrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.shot-main .cardrow i{height:104px}
+.shot-placeholder{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+}
+.shot-placeholder span{
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--dim);
+  border:1px dashed var(--line2);border-radius:8px;padding:10px 18px;
+  background:rgba(12,20,36,.72);
+}
+.shot-deco{position:absolute;pointer-events:none}
+.hero-badge-row{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- 卡片网格 ---------- */
+.grid{display:grid;gap:18px}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px 24px;position:relative;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.card:hover{transform:translateY(-4px);border-color:var(--line2);box-shadow:0 14px 34px rgba(0,0,0,.3)}
+.card h3{margin-bottom:9px}
+.card p{color:var(--muted);font-size:.9rem}
+.card .ico{
+  width:42px;height:42px;border-radius:10px;margin-bottom:16px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--accent-soft);border:1px solid rgba(94,168,255,.28);color:var(--accent);
+}
+.card.amber .ico{background:var(--amber-soft);border-color:rgba(242,193,78,.3);color:var(--amber)}
+.card .tag{
+  position:absolute;top:20px;right:18px;font-family:var(--mono);font-size:.64rem;
+  color:var(--dim);border:1px solid var(--line);border-radius:5px;padding:2px 8px;letter-spacing:.06em;
+}
+.feature-list{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.feature-list li{color:var(--muted);font-size:.88rem;display:flex;gap:9px;align-items:flex-start}
+.feature-list li::before{content:"";width:6px;height:6px;background:var(--accent);margin-top:9px;flex:none}
+
+/* ---------- 时间线 ---------- */
+.timeline{position:relative;margin-left:10px;padding-left:34px}
+.timeline::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--line2),var(--line))}
+.tl-item{position:relative;padding-bottom:40px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{
+  content:"";position:absolute;left:-38px;top:8px;width:10px;height:10px;
+  background:var(--accent);box-shadow:0 0 0 4px rgba(94,168,255,.14);
+}
+.tl-item.minor::before{background:var(--line2);box-shadow:0 0 0 4px rgba(255,255,255,.03)}
+.tl-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.tl-ver{font-family:var(--mono);font-size:1.12rem;font-weight:700;color:var(--accent)}
+.tl-date{font-size:.8rem;color:var(--dim)}
+.tl-item ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.tl-item li{color:var(--muted);font-size:.9rem;padding-left:16px;position:relative}
+.tl-item li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;background:var(--line2)}
+.tl-item li strong{color:var(--text);font-weight:600}
+
+/* ---------- FAQ ---------- */
+.faq{max-width:820px;margin:0 auto}
+.faq details{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:14px;overflow:hidden}
+.faq summary{
+  cursor:pointer;list-style:none;padding:20px 24px;font-weight:600;font-size:.98rem;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;transition:background .15s;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:rgba(255,255,255,.02)}
+.faq summary .plus{
+  width:22px;height:22px;flex:none;position:relative;
+}
+.faq summary .plus::before,.faq summary .plus::after{
+  content:"";position:absolute;background:var(--accent);transition:transform .2s;
+}
+.faq summary .plus::before{left:3px;right:3px;top:9.5px;height:2.5px}
+.faq summary .plus::after{top:3px;bottom:3px;left:9.5px;width:2.5px}
+.faq details[open] summary .plus::after{transform:scaleY(0)}
+.faq .faq-body{padding:0 24px 22px;color:var(--muted);font-size:.92rem}
+.faq .faq-body a{word-break:break-all}
+
+/* ---------- 下载区 ---------- */
+.dl-box{
+  border:1px solid var(--line2);border-radius:18px;padding:46px 40px;
+  background:
+    radial-gradient(480px 220px at 90% 0%,rgba(94,168,255,.1),transparent 62%),
+    var(--surface);
+  display:grid;grid-template-columns:1.2fr .8fr;gap:44px;align-items:center;
+}
+.dl-box h2{margin-bottom:12px}
+.dl-box p{color:var(--muted);font-size:.95rem}
+.dl-cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px}
+.dl-steps{display:flex;flex-direction:column;gap:16px}
+.dl-steps .step{display:flex;gap:14px;align-items:flex-start}
+.dl-steps .num{
+  font-family:var(--mono);font-weight:700;font-size:.85rem;color:var(--accent);
+  border:1px solid rgba(94,168,255,.35);background:var(--accent-soft);
+  border-radius:8px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;flex:none;
+}
+.dl-steps .step b{display:block;font-size:.92rem}
+.dl-steps .step span{color:var(--muted);font-size:.84rem}
+.dl-req{margin-top:22px;font-size:.8rem;color:var(--dim);line-height:1.8}
+.dl-req code{font-family:var(--mono);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:.76rem}
+
+/* ---------- 页脚 ---------- */
+footer{border-top:1px solid var(--line);background:var(--bg2);padding:56px 0 40px}
+.foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:40px;margin-bottom:44px}
+.foot-brand{display:flex;flex-direction:column;gap:12px}
+.foot-brand .brand-word{font-size:1rem}
+.foot-brand p{color:var(--muted);font-size:.86rem;max-width:340px}
+footer h4{font-size:.82rem;letter-spacing:.1em;color:var(--dim);margin-bottom:14px;font-weight:600}
+.foot-links{list-style:none;display:flex;flex-direction:column;gap:9px}
+.foot-links a{color:var(--muted);font-size:.88rem}
+.foot-links a:hover{color:var(--accent)}
+.foot-note{color:var(--dim);font-size:.8rem}
+.foot-note p{margin-bottom:8px}
+.foot-bottom{
+  border-top:1px solid var(--line);padding-top:22px;
+  display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  color:var(--dim);font-size:.78rem;
+}
+.foot-bottom span{display:inline-flex;align-items:center;gap:7px}
+
+/* ---------- 动效 ---------- */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  .card:hover,.btn:hover{transform:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .float-deco{animation:bob 7s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .shot{max-width:560px}
+  .grid-3{grid-template-columns:repeat(2,1fr)}
+  .dl-box{grid-template-columns:1fr;padding:36px 28px}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .hero-facts{grid-template-columns:repeat(2,auto);gap:10px 40px}
+}
+@media (max-width:640px){
+  section{padding:64px 0}
+  .hero{padding:72px 0 64px}
+  .grid-3,.grid-2{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+  .site-nav{
+    position:absolute;top:62px;left:0;right:0;
+    flex-direction:column;gap:0;margin:0;
+    background:var(--bg);border-bottom:1px solid var(--line);
+    max-height:0;overflow:hidden;transition:max-height .25s ease;
+  }
+  .nav-open .site-nav{max-height:280px}
+  .site-nav a{padding:15px 24px;border-top:1px solid var(--line)}
+  .menu-btn{display:block}
+  .header-download{display:none}
+  .hero-facts{gap:14px 24px}
+  .hero-facts dt{font-size:1.1rem}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header" id="siteHeader">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="返回顶部">
+      <svg class="brand-mark" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="2" y="2" width="5" height="5" fill="#5ea8ff"/>
+        <rect x="9" y="2" width="5" height="5" fill="#3b82d6"/>
+        <rect x="2" y="9" width="5" height="5" fill="#3b82d6"/>
+        <rect x="9" y="9" width="5" height="5" fill="#f2c14e"/>
+      </svg>
+      <span class="brand-word">PCL<span class="ce">₃</span>-CE</span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="主导航">
+      <a href="#base">原版底座</a>
+      <a href="#enhanced">自研增强</a>
+      <a href="#latest">最近版本</a>
+      <a href="#changelog">版本更新</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn btn-ghost btn-sm header-download" href="https://github.com/27nianyun/PCL3-CE/releases" target="_blank" rel="noopener">获取启动器</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="siteNav"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ 首屏 ============ -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge-row">
+          <span class="badge"><i class="dot" aria-hidden="true"></i>免费开源 · 基于 PCL 二次开发</span>
+          <span class="badge" style="font-family:var(--mono)">v2.17.22</span>
+        </div>
+        <h1>三氯化磷启动器<br><span class="accent">一个启动器，装下 Java 与基岩两个世界</span></h1>
+        <p class="hero-sub">保留 PCL 熟悉交互，原版底座功能齐全，另有一批自研增强。</p>
+        <p class="hero-lead">PCL₃-CE 是一款免费开源的 Minecraft 启动器：在保留 PCL 原有交互习惯的基础上，补齐了基岩版支持、实例管理、双源资源下载与模组管理增强，并加入了崩溃一键解决、AI 定制、存档自动备份等多项专属功能。</p>
+        <p class="hero-for">给想用一个启动器同时打理 Java 版与基岩版、又愿意自己折腾模组与整合包的玩家。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://github.com/27nianyun/PCL3-CE/releases" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            前往 GitHub Releases 下载
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/27nianyun/PCL3-CE" target="_blank" rel="noopener">
+            查看源码仓库
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+          </a>
+        </div>
+        <dl class="hero-facts">
+          <div><dt>8 种</dt><dd>模组加载器安装</dd></div>
+          <div><dt>双端</dt><dd>Java 版 + 基岩版</dd></div>
+          <div><dt>双源</dt><dd>CurseForge × Modrinth</dd></div>
+          <div><dt>Win10+</dt><dd>1809（17763）起</dd></div>
+        </dl>
+        <p class="hero-note">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>
+          Release 提供自包含单文件版，无需额外安装 .NET 运行时
+        </p>
+      </div>
+
+      <!-- 界面截图占位（替换位置）：将 .shot-window 整块换成 <img src="真实截图"> 即可 -->
+      <div class="shot float-deco" data-screenshot-placeholder>
+        <div class="shot-window" aria-hidden="true">
+          <div class="shot-bar"><i></i><i></i><i></i><em>PCL₃ — 启动</em></div>
+          <div class="shot-body">
+            <div class="shot-side">
+              <i class="on"></i><i></i><i></i><i></i><i style="margin-top:auto"></i><i></i>
+            </div>
+            <div class="shot-main">
+              <i class="row w60"></i>
+              <i class="row"></i>
+              <div class="cardrow"><i></i><i></i><i></i></div>
+              <i class="row"></i>
+            </div>
+          </div>
+        </div>
+        <div class="shot-placeholder"><span>[ 界面截图占位 ]</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 原版底座 ============ -->
+  <section id="base">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="section-eyebrow">01 / 原版底座</p>
+        <h2>PCL 该有的都有，双端一个不少</h2>
+        <p class="section-desc">沿用 PCL 原有的交互习惯，从安装、验证到下载、管理，启动一条龙的每个环节都齐备。</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+          </div>
+          <h3>Java 版一键安装</h3>
+          <p>官方正式版、快照与历史版本一键安装，自动补全依赖，并选择合适的 Java 运行环境；支持整合包安装与模组加载器切换。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M10 12h.01M14 12h.01"/><path d="M2 10v4M22 10v4"/></svg>
+          </div>
+          <h3>基岩版支持</h3>
+          <p>读取系统中已安装的基岩版，区分 UWP 与 GDK 新版；支持导入安装包解包到独立目录；内置 Xbox 账号登录，登录后直接启动；GDK 便携版可按版本选择原版、LeviLamina 或 BLoader 加载器。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+          </div>
+          <h3>三种账号验证</h3>
+          <p>正版验证（Microsoft）、第三方验证（Authlib-Injector，内置 LittleSkin 预设）、离线验证各自独立入口，点一下直达表单；离线验证支持标准 / 旧版 / 自定义 UUID 三种模式。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10"/><path d="m8 9 4 4 4-4"/><path d="M4 17c2 2 5 3 8 3s6-1 8-3"/></svg>
+          </div>
+          <h3>双源资源下载</h3>
+          <p>CurseForge 与 Modrinth 双源检索，覆盖模组、整合包、光影、资源包、数据包与世界存档，下载后自动放入对应目录。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </div>
+          <h3>实例管理</h3>
+          <p>每个实例拥有独立的模组、存档、截图与配置；单个模组可随时禁用排查冲突；存档与截图集中浏览、备份；实例内维护常用服务器列表，支持整体打包导出。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 4 5.6 4 9s-1.5 6.5-4 9c-2.5-2.5-4-5.6-4-9s1.5-6.5 4-9Z"/></svg>
+          </div>
+          <h3>本地化与主题</h3>
+          <p>简体中文与 English (US) 完整界面资源；浅色 / 深色 / 跟随系统，主题配色与背景可自定义；自动扫描本机 Java，减少手动配置。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 自研增强 ============ -->
+  <section id="enhanced" style="background:var(--bg2);border-block:1px solid var(--line)">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="section-eyebrow">02 / 自研增强</p>
+        <h2>底座之上的专属功能</h2>
+        <p class="section-desc">在本分支额外实现的能力：修崩溃、管模组、护存档、玩 AI——都是日常玩 MC 最常碰到的事。</p>
+      </div>
+      <div class="grid grid-2">
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18v3h3l5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>
+          </div>
+          <h3>崩溃日志分析 · 一键解决问题</h3>
+          <p>启动失败时自动分析日志，给出可读的原因与建议；可自动执行的修复动作（如自动安装 Java、补充缺失前置）支持「一键解决所有问题」，执行前确认方案、执行后汇报结果。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><rect x="7" y="7" width="10" height="10" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+          </div>
+          <h3>一键安装 · 自动补前置</h3>
+          <p>收藏页勾选模组后一键安装到实例：按游戏版本与加载器自动挑选兼容文件，解析并补全必需前置（链式前置一并下载），已装的自动跳过，安装前列出完整清单确认。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v5c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3>存档自动备份 · 继续上次世界</h3>
+          <p>启动游戏前自动把有改动的存档打包为 zip，每个存档可设保留份数，超出自动清理最旧备份；存档页一键进入最近修改过的世界、跳过主菜单（需 1.20+ 或支持 Quick Play 的模组）；也支持逐存档手动备份与还原。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 3v6h6"/><path d="M12 7v5l3 3"/></svg>
+          </div>
+          <h3>环境还原点</h3>
+          <p>把实例的版本 JSON、加载器信息、模组清单与 config 配置打包为整套快照，随时恢复；快照不包含存档，恢复环境不会让存档进度回退；还原前旧文件改名保留，可回退。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6.5 8 10 15.5M17.5 8 14 15.5M7.5 6h9"/></svg>
+          </div>
+          <h3>模组体检 · 依赖图谱</h3>
+          <p>扫描本地模组，依据实例要求的版本与加载器筛出版本不匹配项；解析每个模组的依赖声明，分层关系图可视化「谁依赖谁」，缺失的必选前置高亮汇总，一键跳转 Modrinth 搜索。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10"/><path d="m3 7 9 6 9-6"/><path d="m16 19 2 2 4-4"/></svg>
+          </div>
+          <h3>整合包增量更新</h3>
+          <p>选择新版整合包后按 SHA1 与实例逐文件比对，分成新增 / 更新 / 移除 / 已一致四类先看清单、确认后再下载，不必整个重装；下载先落临时文件、校验通过才替换，保护你的个性化修改。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20V10M12 20V4M18 20v-7"/><rect x="2" y="2" width="20" height="20" rx="3" stroke-opacity=".45"/></svg>
+          </div>
+          <h3>工具百宝箱</h3>
+          <p>集中日常小工具，全部离线可用：内存优化（显示实际释放量）、游戏垃圾清理（先扫描后清理）、自定义文件下载（走统一下载队列）、今日人品（每天稳定）等。</p>
+        </article>
+        <article class="card reveal">
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><rect x="4" y="18" width="16" height="3" rx="1"/></svg>
+          </div>
+          <h3>更多体验细节</h3>
+          <p>导入整合包可选直接导入现有游戏文件夹、一键导入压缩存档（zip / rar / 7z 等自动解压定位）、游戏每次启动默认中文并自动开启 Unicode 字体、内置自动更新（默认仅提示，不自动安装）。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 最近版本 ============ -->
+  <section id="latest">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="section-eyebrow">03 / 最近版本</p>
+        <h2>从 2.17.20 到 2.17.22</h2>
+        <p class="section-desc">最近三个版本的重点：把「资源、源码、AI」三件事接进启动器。条目均出自仓库 <a href="https://github.com/27nianyun/PCL3-CE/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>。</p>
+      </div>
+      <div class="grid grid-2">
+        <article class="card reveal">
+          <span class="tag">2.17.20</span>
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9-9a5 5 0 0 1 9-4 5 5 0 0 1 9 4c-2 4.4-9 9-9 9Z"/><path d="M8 10h2l1.5 3 1.5-6 1.5 3H18"/></svg>
+          </div>
+          <h3>从整合包导入收藏</h3>
+          <p>选一个 <code>.mrpack</code> 或 <code>.zip</code> 整合包，就能把里面的模组识别成资源项目批量收藏：Modrinth 整合包读 project ID，CurseForge 整合包读 projectID，普通整合包按 jar 的 SHA1 与指纹反查资源站。</p>
+        </article>
+        <article class="card amber reveal">
+          <span class="tag">2.17.21</span>
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>
+          </div>
+          <h3>GitHub 模组安装</h3>
+          <p>粘贴仓库主页、Release 页或 jar 直链即可安装，按实例的游戏版本与加载器给 Release 资产打分、默认选最合适的一个。与 Watt Toolkit 联动，检测到未加速时下载自动改走镜像。</p>
+        </article>
+        <article class="card reveal">
+          <span class="tag">2.17.21</span>
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18-6-6 6-6"/><path d="m15 6 6 6-6 6"/></svg>
+          </div>
+          <h3>MC 源码查阅</h3>
+          <p>在本机把指定版本的 Minecraft 反编译为带 Mojang 官方映射的源码，按类名搜索、阅读与高亮，结果只留在本机（需 Java 17+）。也可走 mcsrc.dev 在线查看，2.17.22 起支持直接输入版本号。</p>
+        </article>
+        <article class="card amber reveal">
+          <span class="tag">2.17.22</span>
+          <div class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z"/></svg>
+          </div>
+          <h3>AI 定制：数据包 / 模组 / 整合包</h3>
+          <p>用文字、图片、视频描述想要的功能，由模型产出可直接使用的成果。2.17.22 起可勾选「先读 Minecraft 源码再写」，数据包生成后会本地自检并回炉修正一次；支持自有 API 与 DSH 本机网关。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 版本更新 ============ -->
+  <section id="changelog" style="background:var(--bg2);border-block:1px solid var(--line)">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="section-eyebrow">04 / 版本更新</p>
+        <h2>最近几个版本发生了什么</h2>
+        <p class="section-desc">摘自仓库 <a href="https://github.com/27nianyun/PCL3-CE/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>，完整日志以仓库为准。</p>
+      </div>
+      <div class="timeline">
+        <div class="tl-item reveal">
+          <div class="tl-head"><span class="tl-ver">2.17.22</span><span class="tl-date">2026-12-20</span></div>
+          <ul>
+            <li><strong>AI 定制支持读真实源码</strong>：勾选「让 AI 先读 Minecraft 源码再写」后，从已反编译源码挑出相关类并入请求，API 与签名以真实源码为准</li>
+            <li><strong>数据包生成后本地自检</strong>：检查 pack.mcmeta、JSON 语法与函数标签引用，发现问题自动交回模型修正一次</li>
+            <li><strong>DSH 本机网关自动检测</strong>：一键读取端口与密钥、列出可用模型并优先选择免费模型</li>
+            <li>整合包安装识别实例里已装的模组并标记「沿用已安装」</li>
+          </ul>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-head"><span class="tl-ver">2.17.21</span><span class="tl-date">2026-12-20</span></div>
+          <ul>
+            <li><strong>GitHub 模组</strong>：粘贴仓库主页 / Release 页 / jar 直链安装，按版本与加载器给资产打分，联动 Watt Toolkit 加速、未加速自动走镜像</li>
+            <li><strong>源码查阅</strong>：本机反编译为带 Mojang 官方映射的源码，按类名搜索阅读（需 Java 17+），另提供 mcsrc.dev 在线查看</li>
+            <li><strong>AI 定制上线</strong>：文字 / 图片 / 视频输入，产出数据包、模组源码工程或整合包清单；支持 OpenAI 兼容 API 与 DSH 网关，密钥本机加密保存</li>
+            <li>入口合并：「模组体检」「收藏与预设」；百宝箱导航分为五组</li>
+          </ul>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-head"><span class="tl-ver">2.17.20</span><span class="tl-date">2026-12-06</span></div>
+          <ul>
+            <li><strong>从整合包导入收藏</strong>：直接读 Modrinth 索引、CurseForge 清单或按 SHA1 指纹反查资源站，批量收藏</li>
+            <li><strong>一键安装到实例（自动补前置）</strong>：按版本与加载器挑兼容文件，链式前置一并下载，已装自动跳过</li>
+          </ul>
+        </div>
+        <div class="tl-item reveal">
+          <div class="tl-head"><span class="tl-ver">2.17.19</span><span class="tl-date">2026-11-29</span></div>
+          <ul>
+            <li><strong>全新动效体系</strong>：统一时长与缓动规范；光标聚光灯、点击涟漪、倾斜卡片、轮播、骨架屏等，可整体开关</li>
+          </ul>
+        </div>
+        <div class="tl-item minor reveal">
+          <div class="tl-head"><span class="tl-ver">2.17.18</span><span class="tl-date">2026-11-29</span></div>
+          <ul>
+            <li>账号验证改为三个独立入口：正版 / 第三方 / 离线一键直达</li>
+          </ul>
+        </div>
+        <div class="tl-item minor reveal">
+          <div class="tl-head"><span class="tl-ver">2.17.17</span><span class="tl-date">2026-11-22</span></div>
+          <ul>
+            <li>自动更新默认改为「提示更新」，是否升级由你决定</li>
+            <li>新增基岩版来源声明（基岩版功能来自 PCL-SE 的开发与实现）</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section id="faq">
+    <div class="container">
+      <div class="section-head reveal" style="align-items:center;text-align:center">
+        <p class="section-eyebrow" style="justify-content:center">05 / 常见问题</p>
+        <h2>开始之前，先看看这几个</h2>
+      </div>
+      <div class="faq">
+        <details class="reveal" open>
+          <summary>启动器里的数据从哪来？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="faq-body">
+            <p>Java 版资源检索来自 <strong>CurseForge</strong> 与 <strong>Modrinth</strong> 两个渠道；基岩版的版本数据来自 mcappx.com（页面内有来源标注）；「源码查阅」的在线查看入口由 mcsrc.dev 提供。启动器仅通过经 Mojang Studios 批准的 API 访问 Minecraft 国际版的相关服务，不支持也不适配「我的世界中国版」。</p>
+            <p>你自己的数据不上传：收藏、环境快照、存档备份与配置都只保存在本机对应的实例目录里。</p>
+          </div>
+        </details>
+        <details class="reveal">
+          <summary>要不要先装 Java？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="faq-body">
+            <p>不用提前准备：启动器会<strong>自动扫描本机已安装的 Java</strong>，安装游戏时也会自动补全依赖并选择合适的运行环境，「一键解决」里的修复动作还能自动安装 Java。启动器本身是自包含单文件，连 .NET 运行时都不需要装。</p>
+            <p>唯一的例外：使用「源码查阅」在本机反编译时需要 Java 17 或更高版本。</p>
+          </div>
+        </details>
+        <details class="reveal">
+          <summary>AI 定制需不需要自备 Key？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="faq-body">
+            <p>AI 定制支持两类模型服务，二选一即可：</p>
+            <p>① <strong>OpenAI 兼容的自有 API</strong>——自备 Key，密钥在本机加密保存；<br>
+            ② <strong>DSH 本机网关</strong>——配合 dsh-freetoken 等插件使用免费额度，2.17.22 起可自动检测网关的端口与密钥、列出可用模型并优先选择免费模型。</p>
+          </div>
+        </details>
+        <details class="reveal">
+          <summary>收费吗？和 PCL 官方是什么关系？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="faq-body">
+            <p><strong>免费开源</strong>。PCL₃-CE 基于 PCL 开源代码二次开发，是 PCL Community Edition 分支衍生的独立版本，与龙腾猫跃维护的 PCL2 官方项目、PCL-Community 维护的 PCL CE 官方项目均<strong>无隶属关系</strong>——请不要向官方仓库反馈本项目的问题，反馈请走 <a href="https://github.com/27nianyun/PCL3-CE/issues" target="_blank" rel="noopener">本仓库 Issues</a>。</p>
+          </div>
+        </details>
+        <details class="reveal">
+          <summary>支持哪些系统？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="faq-body">
+            <p>Windows 10 1809（17763）或更高完整支持；更旧的 Windows 版本理论可运行、酌情提供支持；Windows 7 及更低不支持；macOS / Linux 无法直接运行。游戏方面不支持「我的世界中国版」。</p>
+          </div>
+        </details>
+        <details class="reveal">
+          <summary>怎么安装？会不会写系统目录？<span class="plus" aria-hidden="true"></span></summary>
+          <div class="faq-body">
+            <p>从 <a href="https://github.com/27nianyun/PCL3-CE/releases" target="_blank" rel="noopener">Releases</a> 下载 <code style="font-family:var(--mono);font-size:.9em">PCL₃-CE.exe</code>，放到任意目录即可运行——启动器为绿色便携版，不会写入系统目录。</p>
+            <p>更新也简单：启动器内置指向本仓库 Release 的更新源，默认只<strong>提示</strong>有新版本（不自动下载、不自动安装），由你决定何时升级；也可以直接到 Releases 下载新版覆盖。</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 下载 ============ -->
+  <section id="download">
+    <div class="container">
+      <div class="dl-box reveal">
+        <div>
+          <h2>准备好开玩了？</h2>
+          <p>从 GitHub Releases 下载最新版 <strong>v2.17.22</strong>（自包含单文件，无需安装 .NET 运行时）。安装包暂未在本站提供镜像，请一律以仓库 Releases 页面为准。</p>
+          <div class="dl-cta">
+            <a class="btn btn-primary" href="https://github.com/27nianyun/PCL3-CE/releases" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              前往 Releases 页面
+            </a>
+            <a class="btn btn-ghost" href="https://github.com/27nianyun/PCL3-CE/issues" target="_blank" rel="noopener">提交问题反馈</a>
+          </div>
+          <p class="dl-req">
+            系统要求：Windows 10 1809+（x64 / ARM64）· 框架依赖方式自行构建需预装 <code>.NET 10 Desktop Runtime</code>
+          </p>
+        </div>
+        <div class="dl-steps" aria-label="安装步骤">
+          <div class="step"><span class="num">1</span><div><b>下载启动器</b><span>在 Releases 页获取最新版 PCL₃-CE.exe</span></div></div>
+          <div class="step"><span class="num">2</span><div><b>放到任意目录</b><span>绿色便携版，不会写入系统目录</span></div></div>
+          <div class="step"><span class="num">3</span><div><b>双击运行</b><span>选择 Java 版或基岩版，即可启动游戏</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ 页脚 ============ -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top">
+          <svg class="brand-mark" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="2" y="2" width="5" height="5" fill="#5ea8ff"/>
+            <rect x="9" y="2" width="5" height="5" fill="#3b82d6"/>
+            <rect x="2" y="9" width="5" height="5" fill="#3b82d6"/>
+            <rect x="9" y="9" width="5" height="5" fill="#f2c14e"/>
+          </svg>
+          <span class="brand-word">PCL<span class="ce">₃</span>-CE</span>
+        </a>
+        <p>三氯化磷启动器，一款基于 PCL 开源代码二次开发的免费 Minecraft 启动器。</p>
+      </div>
+      <div>
+        <h4>项目链接</h4>
+        <ul class="foot-links">
+          <li><a href="https://github.com/27nianyun/PCL3-CE" target="_blank" rel="noopener">GitHub 仓库</a></li>
+          <li><a href="https://github.com/27nianyun/PCL3-CE/releases" target="_blank" rel="noopener">Releases 下载</a></li>
+          <li><a href="https://github.com/27nianyun/PCL3-CE/issues" target="_blank" rel="noopener">问题反馈（Issues）</a></li>
+          <li><a href="https://github.com/27nianyun/PCL3-CE/blob/main/CHANGELOG.md" target="_blank" rel="noopener">更新日志（CHANGELOG）</a></li>
+          <li><a href="https://github.com/27nianyun/PCL3-CE/blob/main/NOTICE" target="_blank" rel="noopener">移植来源声明（NOTICE）</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>移植来源致谢</h4>
+        <ul class="foot-links">
+          <li><a href="https://github.com/Meloong-Git/PCL" target="_blank" rel="noopener">PCL — 原作者龙腾猫跃</a></li>
+          <li><a href="https://github.com/PCL-Community/PCL2-CE" target="_blank" rel="noopener">PCL CE — 社区维护分支（直接上游）</a></li>
+          <li><a href="https://github.com/Hydrogen-Peroxide/PCL-Symbio-Edition" target="_blank" rel="noopener">PCL Symbio Edition — 项目基础</a></li>
+          <li><a href="https://github.com/Round-Studio/BedrockBoot" target="_blank" rel="noopener">BedrockBoot / BedrockLauncher.Core — Round Studio</a></li>
+          <li><a href="https://github.com/Chlna6666/BLoader" target="_blank" rel="noopener">BLoader — 基岩版模组加载器</a></li>
+          <li><span class="foot-note">以及 Portal Launcher、Axolotl、SeaLantern、PCL2-Nex、LeviLamina 与 lip 等参考项目——完整清单见 NOTICE</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-note" style="margin-bottom:22px">
+      <p><strong>许可说明</strong>：主项目（PCL.Core 等）以 <a href="https://github.com/27nianyun/PCL3-CE/blob/main/LICENSE" target="_blank" rel="noopener">Apache License 2.0</a> 开源；<code style="font-family:var(--mono)">Plain Craft Launcher 2/</code> 目录沿用 <a href="https://github.com/27nianyun/PCL3-CE/blob/main/Plain%20Craft%20Launcher%202/LICENCE" target="_blank" rel="noopener">PCL 自定义分发许可</a>，第三方移植来源已在 NOTICE 中逐项声明。</p>
+      <p><strong>声明</strong>：本项目不包含任何 Minecraft 游戏代码，鼓励通过官方渠道购买并游玩正版 Minecraft。Minecraft 是 Mojang Studios 的商标，本项目与 Mojang Studios 及其代理商无关联。PCL₃-CE 与 PCL 官方版、PCL CE 官方版均无隶属关系。</p>
+    </div>
+    <div class="foot-bottom">
+      <span>
+        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><rect x="2" y="2" width="5" height="5" fill="#5ea8ff"/><rect x="9" y="2" width="5" height="5" fill="#3b82d6"/><rect x="2" y="9" width="5" height="5" fill="#3b82d6"/><rect x="9" y="9" width="5" height="5" fill="#f2c14e"/></svg>
+        PCL₃-CE · 当前版本 v2.17.22 · 免费开源
+      </span>
+      <span>本页面为社区介绍页，功能与文案以仓库 README 与 CHANGELOG 为准</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var header=document.getElementById('siteHeader');
+  var btn=document.getElementById('menuBtn');
+  btn.addEventListener('click',function(){
+    var open=header.classList.toggle('nav-open');
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    btn.setAttribute('aria-label',open?'关闭导航菜单':'打开导航菜单');
+  });
+  document.getElementById('siteNav').addEventListener('click',function(e){
+    if(e.target.tagName==='A'){header.classList.remove('nav-open');btn.setAttribute('aria-expanded','false');}
+  });
+  if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}
+      });
+    },{threshold:.12,rootMargin:'0px 0px -32px 0px'});
+    document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+  }else{
+    document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in');});
+  }
+})();
+</script>
+</body>
+</html>
